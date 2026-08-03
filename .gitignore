@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.venv/
+venv_linux/
+.env
+*.log
+tickets_log.json
+.DS_Store
+.vscode/
+.idea/

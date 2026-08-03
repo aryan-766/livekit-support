@@ -1,0 +1,41 @@
+{
+  "san_software": {
+    "provider_name": "SAN Software IP-PBX / Telephony",
+    "sip_server_host": "pbx.sansoftware.com",
+    "sip_port": 5060,
+    "transport": "UDP",
+    "auth_username": "san_livekit_user",
+    "auth_password": "SAN_SIP_Secret_Password_123",
+    "allowed_ips": [
+      "103.21.124.0/24"
+    ],
+    "phone_numbers": [
+      "+911145678900"
+    ]
+  },
+  "livekit_sip": {
+    "inbound_trunk": {
+      "name": "SAN-Software-Inbound-Trunk",
+      "numbers": [
+        "+911145678900"
+      ],
+      "auth_username": "san_livekit_user",
+      "auth_password": "SAN_SIP_Secret_Password_123"
+    },
+    "outbound_trunk": {
+      "name": "SAN-Software-Outbound-Trunk",
+      "address": "pbx.sansoftware.com:5060",
+      "numbers": [
+        "+911145678900"
+      ],
+      "auth_username": "san_livekit_user",
+      "auth_password": "SAN_SIP_Secret_Password_123"
+    },
+    "dispatch_rule": {
+      "name": "SAN-Software-To-LiveKit-Agent",
+      "room_prefix": "sip-call-",
+      "agent_name": "customer-support-658",
+      "hide_phone_number": false
+    }
+  }
+}

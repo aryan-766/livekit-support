@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LiveKit Voice Agent Web Dialer & Tester</title>
+  <script src="https://cdn.jsdelivr.net/npm/livekit-client@2.7.5/dist/livekit-client.umd.min.js"></script>
+  <script src="https://unpkg.com/livekit-client@2.7.5/dist/livekit-client.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #1e293b;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent: #10b981;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --text-dim: #94a3b8;
+    }
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 40px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .container {
+      width: 100%;
+      max-width: 540px;
+      background: var(--card-bg);
+      border-radius: 16px;
+      padding: 32px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    h1 {
+      font-size: 24px;
+      margin-top: 0;
+      margin-bottom: 8px;
+      color: #ffffff;
+    }
+    p.subtitle {
+      color: var(--text-dim);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .form-group {
+      margin-bottom: 16px;
+    }
+    label {
+      display: block;
+      font-size: 13px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+    }
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+    }
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      margin-top: 24px;
+    }
+    button {
+      flex: 1;
+      padding: 14px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-connect {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-connect:hover {
+      background: var(--primary-hover);
+    }
+    .btn-disconnect {
+      background: var(--danger);
+      color: #fff;
+    }
+    .status-badge {
+      display: inline-block;
+      padding: 6px 12px;
+      border-radius: 20px;
+      font-size: 13px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      margin-bottom: 20px;
+    }
+    .status-connected {
+      background: rgba(16, 185, 129, 0.2);
+      color: var(--accent);
+    }
+    .log-box {
+      margin-top: 24px;
+      background: rgba(0, 0, 0, 0.4);
+      border-radius: 8px;
+      padding: 16px;
+      height: 180px;
+      overflow-y: auto;
+      font-family: monospace;
+      font-size: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+    .log-entry {
+      margin-bottom: 8px;
+      color: var(--text-dim);
+    }
+    .log-info { color: #60a5fa; }
+    .log-success { color: #34d399; }
+    .log-error { color: #f87171; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎙️ LiveKit Voice Support Tester</h1>
+    <p class="subtitle">Test your LiveKit AI Customer Support Agent in real-time browser WebRTC session.</p>
+
+    <div id="statusBadge" class="status-badge">Status: Disconnected</div>
+
+    <div class="form-group">
+      <label for="wsUrl">LiveKit Server URL</label>
+      <input type="text" id="wsUrl" value="wss://customer-support-esavghcc.livekit.cloud" placeholder="wss://your-project.livekit.cloud">
+    </div>
+
+    <div class="form-group">
+      <label for="roomToken">Participant JWT Token (Generated for room: support-room-1)</label>
+      <input type="text" id="roomToken" value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJuYW1lIjoiVGVzdCBDdXN0b21lciIsInZpZGVvIjp7InJvb21Kb2luIjp0cnVlLCJyb29tIjoic3VwcG9ydC1yb29tLTEiLCJjYW5QdWJsaXNoIjp0cnVlLCJjYW5TdWJzY3JpYmUiOnRydWUsImNhblB1Ymxpc2hEYXRhIjp0cnVlfSwic3ViIjoiY3VzdG9tZXItdXNlciIsImlzcyI6IkFQSTZ5TXpBY1d3NTJ5ViIsIm5iZiI6MTc4NDg4MTkyOSwiZXhwIjoxNzg0OTAzNTI5fQ.66I6Rtk2HBTAMrCzjGhBErC2a6TT9FYaQgqp3WHO_Js" placeholder="eyJhbGciOi...">
+    </div>
+
+    <div class="btn-group">
+      <button id="connectBtn" class="btn-connect" onclick="connectToRoom()">Start Call</button>
+      <button id="disconnectBtn" class="btn-disconnect" onclick="disconnectRoom()" disabled>End Call</button>
+    </div>
+
+    <div class="log-box" id="logBox">
+      <div class="log-entry log-info">[System] Ready. Enter your LiveKit URL and Token to connect.</div>
+    </div>
+  </div>
+
+  <script>
+    let currentRoom = null;
+
+    function log(msg, type = 'info') {
+      const logBox = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = `log-entry log-${type}`;
+      div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+      logBox.appendChild(div);
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    async function connectToRoom() {
+      const url = document.getElementById('wsUrl').value.trim();
+      const token = document.getElementById('roomToken').value.trim();
+
+      const LK = window.LivekitClient || window.LiveKit;
+      if (!LK) {
+        alert('LiveKit Client Web SDK failed to load. Please check internet connection or refresh page.');
+        log('Error: LiveKit Web SDK not loaded.', 'error');
+        return;
+      }
+
+      if (!url || !token) {
+        alert('Please fill in both LiveKit Server URL and Token!');
+        return;
+      }
+
+      try {
+        log('Connecting to LiveKit Room...', 'info');
+        const room = new LK.Room();
+        currentRoom = room;
+
+        room.on(LK.RoomEvent.Connected, () => {
+          log('Successfully connected to LiveKit Room!', 'success');
+          document.getElementById('statusBadge').textContent = 'Status: Connected (In Call)';
+          document.getElementById('statusBadge').className = 'status-badge status-connected';
+          document.getElementById('connectBtn').disabled = true;
+          document.getElementById('disconnectBtn').disabled = false;
+
+          // Enable Microphone
+          room.localParticipant.setMicrophoneEnabled(true);
+          log('Microphone unmuted and active.', 'info');
+        });
+
+        room.on(LK.RoomEvent.TrackSubscribed, (track, publication, participant) => {
+          log(`Receiving agent audio from participant: ${participant.identity}`, 'success');
+          if (track.kind === LK.Track.Kind.Audio) {
+            const element = track.attach();
+            document.body.appendChild(element);
+          }
+        });
+
+        room.on(LK.RoomEvent.Disconnected, () => {
+          log('Call ended / Disconnected.', 'info');
+          resetUI();
+        });
+
+        await room.connect(url, token);
+
+      } catch (err) {
+        log(`Connection failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function disconnectRoom() {
+      if (currentRoom) {
+        await currentRoom.disconnect();
+        currentRoom = null;
+      }
+      resetUI();
+    }
+
+    function resetUI() {
+      document.getElementById('statusBadge').textContent = 'Status: Disconnected';
+      document.getElementById('statusBadge').className = 'status-badge';
+      document.getElementById('connectBtn').disabled = false;
+      document.getElementById('disconnectBtn').disabled = true;
+    }
+  </script>
+</body>
+</html>
